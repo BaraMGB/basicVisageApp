@@ -13,12 +13,12 @@ int main(int, char**)
     std::vector<uint32_t> colors = { 0xff222222, 0xff660000, 0xff006600, 0xff000066 };
     int current_color_index = 0;
 
-    auto* button = new visage::UiButton("Change Color");
-    button->layout().setWidth(120.0f);
-    button->layout().setHeight(30.0f);
-    app.addChild(button);
+    auto button = visage::UiButton("Change Color");
+    button.layout().setWidth(120.0f);
+    button.layout().setHeight(30.0f);
+    app.addChild(&button);
 
-    button->onToggle() += [&current_color_index, &colors, &app](visage::Button*, bool) {
+    button.onToggle() += [&current_color_index, &colors, &app](visage::Button*, bool) {
         current_color_index = (current_color_index + 1) % colors.size();
         app.redraw();
     };
