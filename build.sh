@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euo pipefail
+
+PRJ_ROOT_DIR="$(pwd)"
+
+# Parse arguments (viel einfacher jetzt)
+BUILD_TYPE_ARG="$1"
+CLEAN_CACHE=false
+
+[[ "${2:-}" == "-clean" ]] && CLEAN_CACHE=true
+
+# Map build types
+case $BUILD_TYPE_ARG in
+    d) BUILD_TYPE="Debug" ;;
+    r) BUILD_TYPE="Release" ;;
+    rd) BUILD_TYPE="RelWithDebInfo" ;;
+    *) echo "Invalid build type: $BUILD_TYPE_ARG"; exit 1 ;;
+esac
+
+echo "Building $BUILD_TYPE..."
+
+# Create build directory
+BUILD_DIR="./build/$BUILD_TYPE"
+mkdir -p "$BUILD_DIR"
+cd "$BUILD_DIR"
+
+# Clean cache if requested
+[[ "$CLEAN_CACHE" == true ]] && rm -rf CMakeCache.txt CMakeFiles/
+
+# Build
+cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=1 -DCMAKE_BUILD_TYPE="$BUILD_TYPE" "$PRJ_ROOT_DIR/"
+cmake --build . -j $(nproc)
+
+
+# Move compile commands
+[[ -f compile_commands.json ]] && mv compile_commands.json "$PRJ_ROOT_DIR/"
+
+echo "Build completed successfully!"
+
+# Generate clangd configuration
+
+cd "$PRJ_ROOT_DIR/"
+./gen_clangd.sh
+
+echo "clangd configuration updated!"
