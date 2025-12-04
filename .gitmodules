@@ -1,0 +1,3 @@
+[submodule "modules/visage"]
+	path = modules/visage
+	url = https://github.com/VitalAudio/visage.git
